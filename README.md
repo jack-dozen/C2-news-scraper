@@ -188,21 +188,15 @@ Nama file default menggunakan timestamp: `berita_YYYYMMDD_HHMMSS.csv / .xlsx`
 
 ---
 
-### 3. Filter Tanggal Aktif
+### 3. Dialog Export & Notifikasi Berhasil
 
-![Filter Tanggal](screenshots/03_filter_tanggal.png)
-
----
-
-### 4. Dialog Export & Notifikasi Berhasil
-
-![Export CSV](screenshots/04_export_csv.png)
+![Export CSV](screenshots/03_export_csv.png)
 
 ---
 
-### 5. Hasil Export di Excel
+### 4. Hasil Export di Excel
 
-![Hasil Excel](screenshots/05_hasil_excel.png)
+![Hasil Excel](screenshots/04_hasil_excel.png)
 
 ---
 
