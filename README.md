@@ -23,22 +23,22 @@ Aplikasi desktop berbasis Python dan PyQt5 untuk melakukan web scraping artikel 
 
 **News Scraper** adalah aplikasi desktop yang memungkinkan pengguna mengumpulkan artikel berita dari berbagai situs web secara otomatis hanya dengan memasukkan URL halaman berita. Aplikasi ini dibangun menggunakan arsitektur multi-modul oleh empat anggota tim, dengan pemisahan tanggung jawab yang jelas antara antarmuka pengguna, proses scraping, threading, filtering, dan ekspor data.
 
-Proses scraping berjalan di **background thread** sehingga antarmuka tetap responsif selama pengambilan data berlangsung. Hasilnya ditampilkan secara *real-time* dalam tabel dan dapat disimpan ke file CSV maupun Excel.
+Proses scraping berjalan di **background thread** sehingga antarmuka tetap responsif selama pengambilan data berlangsung. Hasilnya ditampilkan secara _real-time_ dalam tabel dan dapat disimpan ke file CSV maupun Excel.
 
 ---
 
 ## ✨ Fitur Utama
 
-| Fitur | Keterangan |
-|---|---|
-| 🔗 Input URL Fleksibel | Mendukung berbagai situs berita dengan deteksi link artikel otomatis |
-| 📄 Pagination Otomatis | Menjelajahi beberapa halaman listing berita sekaligus (maks. 10 halaman) |
-| 📅 Filter Tanggal | Menyaring artikel berdasarkan rentang tanggal yang ditentukan |
-| ⚡ Non-blocking UI | Scraping berjalan di thread terpisah, GUI tetap responsif |
-| 📊 Export CSV & Excel | Simpan hasil scraping dengan format rapi dan mendukung karakter Indonesia |
-| 📝 Log Real-time | Pantau proses scraping langkah demi langkah di area log |
-| ⏹️ Stop Kapan Saja | Hentikan proses scraping di tengah jalan tanpa menutup aplikasi |
-| 🔢 Batas Artikel | Tentukan jumlah maksimal artikel yang ingin diambil |
+| Fitur                  | Keterangan                                                                |
+| ---------------------- | ------------------------------------------------------------------------- |
+| 🔗 Input URL Fleksibel | Mendukung berbagai situs berita dengan deteksi link artikel otomatis      |
+| 📄 Pagination Otomatis | Menjelajahi beberapa halaman listing berita sekaligus (maks. 10 halaman)  |
+| 📅 Filter Tanggal      | Menyaring artikel berdasarkan rentang tanggal yang ditentukan             |
+| ⚡ Non-blocking UI     | Scraping berjalan di thread terpisah, GUI tetap responsif                 |
+| 📊 Export CSV & Excel  | Simpan hasil scraping dengan format rapi dan mendukung karakter Indonesia |
+| 📝 Log Real-time       | Pantau proses scraping langkah demi langkah di area log                   |
+| ⏹️ Stop Kapan Saja     | Hentikan proses scraping di tengah jalan tanpa menutup aplikasi           |
+| 🔢 Batas Artikel       | Tentukan jumlah maksimal artikel yang ingin diambil                       |
 
 ---
 
@@ -65,13 +65,13 @@ news-scraper/
 
 ### Library yang Dibutuhkan
 
-| Library | Kegunaan | Wajib? |
-|---|---|---|
-| `PyQt5` | Antarmuka GUI | ✅ Ya |
-| `requests` | HTTP request ke situs berita | ✅ Ya |
-| `beautifulsoup4` | Parsing HTML | ✅ Ya |
-| `pandas` | Export ke Excel | ⚠️ Opsional |
-| `openpyxl` | Engine Excel untuk pandas | ⚠️ Opsional (bersama pandas) |
+| Library          | Kegunaan                     | Wajib?                       |
+| ---------------- | ---------------------------- | ---------------------------- |
+| `PyQt5`          | Antarmuka GUI                | ✅ Ya                        |
+| `requests`       | HTTP request ke situs berita | ✅ Ya                        |
+| `beautifulsoup4` | Parsing HTML                 | ✅ Ya                        |
+| `pandas`         | Export ke Excel              | ⚠️ Opsional                  |
+| `openpyxl`       | Engine Excel untuk pandas    | ⚠️ Opsional (bersama pandas) |
 
 ---
 
@@ -123,10 +123,10 @@ https://tekno.tempo.co/
 
 ### Langkah 2 — Atur Parameter Scraping
 
-| Parameter | Keterangan | Default |
-|---|---|---|
-| **Maks. Halaman Pagination** | Berapa halaman listing yang akan dijelajahi | 2 |
-| **Maks. Artikel** | Batas total artikel yang akan di-scrape | 10 |
+| Parameter                    | Keterangan                                  | Default |
+| ---------------------------- | ------------------------------------------- | ------- |
+| **Maks. Halaman Pagination** | Berapa halaman listing yang akan dijelajahi | 2       |
+| **Maks. Artikel**            | Batas total artikel yang akan di-scrape     | 10      |
 
 ---
 
@@ -143,6 +143,7 @@ https://tekno.tempo.co/
 Klik tombol **▶ Mulai Scraping**. Progress bar akan menampilkan status secara real-time, dan setiap artikel yang berhasil diambil langsung muncul di tabel.
 
 Kolom yang ditampilkan di tabel:
+
 - **Judul** — Judul artikel
 - **Tanggal** — Tanggal publikasi artikel
 - **Isi (Ringkasan)** — 500 karakter pertama isi artikel
@@ -163,10 +164,10 @@ Nama file default menggunakan timestamp: `berita_YYYYMMDD_HHMMSS.csv / .xlsx`
 
 ### Tombol Lainnya
 
-| Tombol | Fungsi |
-|---|---|
-| ⏹ Stop | Menghentikan proses scraping yang sedang berjalan |
-| 🗑 Bersihkan | Mengosongkan tabel, log, dan data hasil scraping |
+| Tombol       | Fungsi                                            |
+| ------------ | ------------------------------------------------- |
+| ⏹ Stop       | Menghentikan proses scraping yang sedang berjalan |
+| 🗑 Bersihkan | Mengosongkan tabel, log, dan data hasil scraping  |
 
 ---
 
@@ -244,6 +245,7 @@ Pengguna Input URL
 ### `scraper.py` — Engine Scraping (Modul 1)
 
 Inti dari seluruh proses scraping. Bertugas:
+
 - **`get_article_links()`** — Menelusuri halaman listing dan mengumpulkan URL artikel valid menggunakan heuristik (deteksi tahun di URL, panjang path, filter keyword)
 - **`scrape_article()`** — Mengambil konten satu artikel: judul (dari `<h1>`, OG meta, atau `<title>`), tanggal (dari meta `article:published_time`, tag `<time>`, atau class CSS), dan isi artikel (dari `<article>` atau div berclass artikel)
 - Menghormati server dengan delay 1 detik antar request
@@ -251,9 +253,10 @@ Inti dari seluruh proses scraping. Bertugas:
 ### `gui_main.py` — Antarmuka GUI (Modul 2)
 
 Membangun seluruh tampilan menggunakan PyQt5:
+
 - Panel input URL dan opsi pagination
-- Panel filter tanggal dengan `QDateEdit` dan `QCheckBox`
-- Tabel hasil dengan 4 kolom + alternating row colors
+- Panel filter tanggal dengan `QLineEdit` dan `QCheckBox`
+- Tabel hasil dengan 6 kolom
 - Area log dengan auto-scroll
 - Progress bar dinamis
 - Menghubungkan semua sinyal dari worker ke UI
@@ -261,6 +264,7 @@ Membangun seluruh tampilan menggunakan PyQt5:
 ### `worker.py` — Background Thread (Modul 3)
 
 Menjalankan scraping tanpa membekukan GUI:
+
 - Mewarisi `QThread` dari PyQt5
 - Mengirim 4 jenis sinyal: `progress_signal`, `result_signal`, `log_signal`, `finished_signal`
 - Mendukung penghentian paksa via flag `_is_running`
@@ -291,7 +295,7 @@ Menjalankan scraping tanpa membekukan GUI:
 
 ## 📝 Catatan
 
-- Aplikasi ini digunakan untuk keperluan **pendidikan dan penelitian**. Pastikan mematuhi syarat penggunaan (*Terms of Service*) setiap situs yang di-scrape.
+- Aplikasi ini digunakan untuk keperluan **pendidikan dan penelitian**. Pastikan mematuhi syarat penggunaan (_Terms of Service_) setiap situs yang di-scrape.
 - Beberapa situs menggunakan JavaScript rendering sehingga mungkin tidak dapat di-scrape dengan metode requests biasa.
 - Jika situs menggunakan struktur HTML yang tidak standar, hasil scraping bisa saja tidak sempurna.
 
