@@ -260,8 +260,8 @@ class ScraperPanel(QWidget):
         c1l.setSpacing(14)
 
         c1l.addWidget(field_label("Target URL"))
-        self.url_input = styled_input("https://example.com/news")
-        self.url_input.setText("https://www.antaranews.com/terkini")
+        self.url_input = styled_input("https://news.detik.com/berita")
+        self.url_input.setText("https://news.detik.com/berita")
         c1l.addWidget(self.url_input)
 
         row = QHBoxLayout()
@@ -325,7 +325,7 @@ class ScraperPanel(QWidget):
         c3l.addWidget(field_label("⚙️  Advanced Options"))
 
         self._adv_toggles = {}
-        for label_text, default in [("Multi-threading", True), ("Enable Logging", True), ("Handle Pagination", True)]:
+        for label_text, default in [("Enable Logging", True), ("Handle Pagination", True)]:
             row_frame = QFrame()
             row_frame.setFixedHeight(52)
             row_frame.setStyleSheet(f"background-color:#020817;border:1px solid {BORDER2};border-radius:8px;")
@@ -427,7 +427,6 @@ class ScraperPanel(QWidget):
             "date_filter":  self.date_toggle.isChecked(),
             "date_start":   self.date_start.text().strip(),
             "date_end":     self.date_end.text().strip(),
-            "multithreading":    self._adv_toggles["Multi-threading"].isChecked(),
             "enable_logging":    self._adv_toggles["Enable Logging"].isChecked(),
             "handle_pagination": self._adv_toggles["Handle Pagination"].isChecked(),
         }
@@ -952,8 +951,8 @@ class SettingsPanel(QWidget):
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("NewsScraperPro")
-        self.resize(1200, 780)
+        self.setWindowTitle("C2 News Scrapper")
+        self.resize(1600, 900)
         self.setMinimumSize(900, 600)
         self.scraped_data = []
         self.worker = None
@@ -988,15 +987,15 @@ class MainWindow(QMainWindow):
         logo.setStyleSheet(f"border-bottom:1px solid {BORDER}; background:transparent;")
         ll = QHBoxLayout(logo)
         ll.setContentsMargins(20, 0, 20, 0)
-        logo_icon = QLabel("🗃")
+        logo_icon = QLabel("📰")
         logo_icon.setFixedSize(42, 42)
         logo_icon.setAlignment(Qt.AlignCenter)
         logo_icon.setStyleSheet(f"font-size:20px;background:{GRAD_BLUE_PURPLE};border-radius:11px;border:none;")
         logo_text = QVBoxLayout()
         logo_text.setSpacing(2)
-        app_name = QLabel("NewsScraperPro")
+        app_name = QLabel("C2 News Scrapper")
         app_name.setStyleSheet(f"color:{TEXT};font-size:15px;font-weight:bold;background:transparent;border:none;")
-        version = QLabel("v2.0.0")
+        version = QLabel("v1.0.63")
         version.setStyleSheet(f"color:{MUTED};font-size:11px;background:transparent;border:none;")
         logo_text.addWidget(app_name)
         logo_text.addWidget(version)
@@ -1051,9 +1050,9 @@ class MainWindow(QMainWindow):
 
     def _style_btn(self, btn, active):
         if active:
-            btn.setStyleSheet(f"QPushButton {{ background:{GRAD_BLUE_PURPLE}; color:white; border:none; border-radius:10px; font-size:14px; font-weight:bold; text-align:left; padding-left:14px; }}")
+            btn.setStyleSheet(f"QPushButton {{ background:{GRAD_BLUE_PURPLE}; color:white; border:none; border-radius:10px; font-size:18px; font-weight:bold; text-align:left; padding-left:14px; }}")
         else:
-            btn.setStyleSheet(f"QPushButton {{ background:transparent; color:{MUTED}; border:none; border-radius:10px; font-size:14px; text-align:left; padding-left:14px; }} QPushButton:hover {{ background:{SURFACE2}; color:{TEXT}; }}")
+            btn.setStyleSheet(f"QPushButton {{ background:transparent; color:{MUTED}; border:none; border-radius:10px; font-size:16px; text-align:left; padding-left:16px;font-weight:bold; }} QPushButton:hover {{ background:{SURFACE2}; color:{TEXT}; }}")
 
     def _build_pages(self):
         self.pages = QStackedWidget()
@@ -1065,7 +1064,6 @@ class MainWindow(QMainWindow):
         self.export_panel   = ExportPanel()
         self.settings_panel = SettingsPanel()
 
-        
         self.scraper_panel.view_results_btn.clicked.connect(
             lambda: self._switch(1, self.nav_btns[1])
         )
@@ -1109,7 +1107,6 @@ class MainWindow(QMainWindow):
 
         self.worker.request_delay  = request_delay_ms / 1000.0
         self.worker.timeout        = timeout_sec
-        self.worker.multithreading = config["multithreading"]
 
         self.worker.progress_signal.connect(self.scraper_panel.set_progress)
         self.worker.result_signal.connect(lambda art: self._on_article(art, date_start, date_end, skip_duplicates))
