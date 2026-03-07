@@ -1,9 +1,3 @@
-# =============================================================
-# worker.py
-# Dibuat oleh: Rafy Ahmad Mustawan
-# Fungsi:
-# Menjalankan proses scraping di thread terpisah agar GUI tetap responsif dan tidak freeze saat scraping berlangsung.
-
 import time
 from PyQt5.QtCore import QThread, pyqtSignal
 
@@ -12,13 +6,7 @@ from scraper import get_article_links, scrape_article
 
 
 class ScraperWorker(QThread):
-    """
-    Thread worker yang menjalankan proses scraping di background.
-
-    Dengan menggunakan QThread, proses scraping tidak akan
-    mengganggu GUI utama. Data hasil scraping serta progress
-    akan dikirim ke GUI melalui signal.
-    """
+    
 
     # Signal untuk komunikasi dengan GUI
     progress_signal = pyqtSignal(int, str)  # Mengirim persen progress dan pesan
