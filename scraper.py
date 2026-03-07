@@ -185,7 +185,7 @@ def _extract_date(soup):
         if tag_tanggal != None:
             teks_tanggal = tag_tanggal.get_text().strip()
             if teks_tanggal != "":
-                return teks_tanggal # Langsung kembalikan teksnya apa adanya
+                return teks_tanggal
 
     return "Tanggal tidak ditemukan"
 
@@ -196,12 +196,9 @@ def _parse_date_string(date_str):
 
     date_str = date_str.strip()
 
-    # Kalau formatnya mesin banget kayak "2024-03-01T08:00:00Z" (ada huruf T di tengah)
-    # Kita potong 10 huruf depannya aja biar dapet "2024-03-01"
     if "T" in date_str and len(date_str) > 10:
         return date_str[:10]
 
-    # Kalau formatnya teks biasa (misal: "Senin, 12 Agustus 2024"), biarkan saja apa adanya
     return date_str
 
 
