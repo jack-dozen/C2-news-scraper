@@ -1,17 +1,44 @@
 import sys
-from PyQt5.QtWidgets import QApplication, QMainWindow, QWidget, QVBoxLayout, QLabel
+from PyQt5.QtWidgets import (
+      QApplication, QMainWindow, QWidget,
+      QHBoxLayout,   # arranges things LEFT → RIGHT
+      QFrame,        # a container box (like a <div>)
+)
 
 class MainWindow(QMainWindow):
       def __init__(self):
             super().__init__()
-            self.setWindowTitle("News Scraper")
-            self.setMinimumSize(1200, 720)
+            self.setWindowTitle("NewsScraperPro")
+            self.resize(1200, 750)
 
             central = QWidget()
             self.setCentralWidget(central)
-            layout = QVBoxLayout(central)
+            central.setStyleSheet("background-color: #0a0f1e;")
 
-            layout.addWidget(QLabel("WWg̷͓̈́̑̓̏v̷̮͓̦͉̫̰͔̰͔̘̻̐̍̄̏͒̊̚͝b̵̨̛͍͎̔̽̐̏̉̔͘͠͠ḟ̷͕̩̟͕̝̺̰̋́̿̄̑͆e̴̢͉̯̰̬̩̮̥̎̾͑ŗ̶̨̦̠̲͖̬̩͕̙̿̆̑̈̓̔̚͜ͅg̵̨͖̹͔͇̮̩̬̀͒͛̽̃̏̈́̂̈́́̓̓͑͜v̴̨̨̫͙̖̮̖̹̩̬̞̩̈́̈́̏͌̈́̍͊͋͂͗̒̔͛̄ͅb̴̖̜͚͈̎̈r̶̢̛̹͓̳͙̠̾͊̇̓̎̈́̽͜͠3̴̢͚̝̣̮̟͎̏͋̅͗͋̌̈́̓̾͒̀̓̀͠q̶̛̝̿̓͛́͑͆̓̈́̓͝͝ą̷̹͍͖͉̮̤͍̱͇̦̠̐͝ͅr̷̢̖̰̼͎̩̱̭͖̬͆̊̑̊̈́̅͗̀͐̾͑͋͊̉̕ḅ̵͔̊̆̊̄͊̽̀̀̔̄̕͠c̵̠̼̽̍̈́̿̌̓͝f̸̯̣͇̬̰̲͓͕̮͓̹͖͊̔̃͌́̏͒͂̑̑͌̇͛̚ͅg̷̳̘̝̻̞̹̐̏̋̇̀͘͝͝3̴͙͙͑́̌͌͗̽̌͝q̷̧̞̖̻͂̅̎̑ṟ̷͕̜̭̈́͛̀̄͒̕̕c̶̗͉̺͙̋̍̇̿̔͐̀̆̏͘͝f̵̧̙̱̘̥̮̞͎̰͕͆̓̃̌̉̑̐̂̎̇̏͗͠ͅg̵̨̻̖̮̯̯̪̞͉̱͙̪͙̝̀͗͌̔̇̓͌͘̕̕͝ͅ3̸̞̥̾̾̇͒̒͂̓́̑̋̆͂͘̕͠q̴̫̤̖͎̒5̵̨̼̮̗̟̟̠̇̿̈͊́͌̈́͘͝͝r̸̺̣̲̀̈́͌"))
+            layout = QHBoxLayout(central)
+            layout.setSpacing(0)           
+            layout.setContentsMargins(0, 0, 0, 0)  #
+            self.sidebar = QFrame()
+            self.sidebar.setFixedWidth(240)
+            self.sidebar.setStyleSheet("""
+                  QFrame {
+                  /* Gradient from top to bottom, matching Figma's slate-900 to slate-950 */
+                  background: qlineargradient(
+                        x1:0, y1:0, x2:0, y2:1,
+                        stop:0 #0f172a,
+                        stop:1 #0a0f1e
+                  );
+                  border-right: 1px solid #1e293b;
+                  }
+            """)
+
+
+            self.content = QFrame()
+            self.content.setStyleSheet("background-color: #0a0f1e;")
+
+
+            layout.addWidget(self.sidebar)  
+            layout.addWidget(self.content)   
 
 app = QApplication(sys.argv)
 window = MainWindow()
