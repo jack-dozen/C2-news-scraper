@@ -1,116 +1,109 @@
 # =============================================================
-# MODUL 3 - worker.py
-# Dibuat oleh: Anggota 3
-# Tugas: Menjalankan scraping di background thread (QThread)
-#        supaya GUI tidak freeze, dan mengirim sinyal progress
-# =============================================================
+# worker.py
+# Dibuat oleh: Rafy Ahmad Mustawan
+# Fungsi:
+# Menjalankan proses scraping di thread terpisah agar GUI tetap responsif dan tidak freeze saat scraping berlangsung.
 
 import time
 from PyQt5.QtCore import QThread, pyqtSignal
 
-# Import scraper dari Modul 1
+# Mengimpor fungsi scraping dari modul scraper
 from scraper import get_article_links, scrape_article
 
 
 class ScraperWorker(QThread):
     """
-    Worker thread yang menjalankan proses scraping di background.
+    Thread worker yang menjalankan proses scraping di background.
 
-    Kenapa pakai QThread?
-    -> Supaya GUI (tampilan) tidak freeze/hang waktu scraping sedang berjalan.
-       Semua proses berat dijalankan di thread ini, lalu hasilnya
-       dikirim ke GUI lewat signal.
-
-    Signals:
-        progress_signal  : mengirim (nilai_persen, teks) ke progress bar
-        result_signal    : mengirim 1 artikel (dict) ke tabel GUI
-        log_signal       : mengirim pesan teks ke log area
-        finished_signal  : dikirim saat scraping selesai, isi = total artikel
+    Dengan menggunakan QThread, proses scraping tidak akan
+    mengganggu GUI utama. Data hasil scraping serta progress
+    akan dikirim ke GUI melalui signal.
     """
 
-    # Definisi sinyal (cara berkomunikasi dari thread ke GUI)
-    progress_signal  = pyqtSignal(int, str)   # (persen, teks)
-    result_signal    = pyqtSignal(dict)         # satu artikel
-    log_signal       = pyqtSignal(str)          # pesan log
-    finished_signal  = pyqtSignal(int)          # total artikel selesai
+    # Signal untuk komunikasi dengan GUI
+    progress_signal = pyqtSignal(int, str)  # Mengirim persen progress dan pesan
+    result_signal = pyqtSignal(dict)        # Mengirim hasil satu artikel
+    log_signal = pyqtSignal(str)            # Mengirim pesan log
+    finished_signal = pyqtSignal(int)       # Mengirim jumlah artikel saat selesai
 
     def __init__(self, url, max_pages=2, max_articles=10):
         """
-        Parameter:
-            url          : URL halaman utama / kategori berita
-            max_pages    : batas pagination yang di-crawl
-            max_articles : batas jumlah artikel yang di-scrape
+        Inisialisasi worker.
+
+        Parameters:
+            url          : halaman utama atau kategori berita
+            max_pages    : jumlah halaman yang akan diambil
+            max_articles : batas jumlah artikel yang diproses
         """
         super().__init__()
-        self.url          = url
-        self.max_pages    = max_pages
+        self.url = url
+        self.max_pages = max_pages
         self.max_articles = max_articles
-        self._is_running  = True  # flag untuk stop
+        self._is_running = True  # Flag untuk menghentikan proses jika diperlukan
 
-    # -----------------------------------------------------------
-    # Metode stop: dipanggil dari GUI saat user klik tombol Stop
-    # -----------------------------------------------------------
+    # Dipanggil saat user menekan tombol Stop di GUI
     def stop(self):
         self._is_running = False
-        self.log_signal.emit("Worker: menerima perintah stop...")
+        self.log_signal.emit("Worker menerima perintah stop...")
 
-    # -----------------------------------------------------------
-    # Metode run: isi utama thread, dipanggil saat .start()
-    # -----------------------------------------------------------
+    
     def run(self):
-        self.log_signal.emit("Thread scraping dimulai.")
+        self.log_signal.emit("Proses scraping dimulai.")
         total_scraped = 0
 
-        # === TAHAP 1: Kumpulkan link artikel ===
+        # Ambil daftar link artikel
         self.progress_signal.emit(5, "Mengumpulkan link artikel...")
-        self.log_signal.emit(f"Mencari link di: {self.url}")
+        self.log_signal.emit(f"Mencari link dari: {self.url}")
 
         try:
             article_links = get_article_links(self.url, max_pages=self.max_pages)
         except Exception as e:
-            self.log_signal.emit(f"ERROR saat mengambil link: {e}")
+            self.log_signal.emit(f"Terjadi error saat mengambil link: {e}")
             self.finished_signal.emit(0)
             return
 
         if not article_links:
-            self.log_signal.emit("Tidak ada link artikel yang ditemukan.")
+            self.log_signal.emit("Tidak ada artikel yang ditemukan.")
             self.finished_signal.emit(0)
             return
 
-        # Batasi jumlah artikel sesuai limit
+        # Batasin jumlah artikel sesuai parameter
         article_links = article_links[:self.max_articles]
         total_links = len(article_links)
-        self.log_signal.emit(f"Ditemukan {total_links} link. Mulai scraping isi...")
 
-        # === TAHAP 2: Scrape setiap artikel ===
+        self.log_signal.emit(f"Ditemukan {total_links} artikel. Mulai scraping...")
+
+        # Scraping isi setiap artikel
         for i, link in enumerate(article_links):
-            # Cek apakah user menekan Stop
+
+            # Kalo user tekan tombol stop
             if not self._is_running:
-                self.log_signal.emit("Scraping dihentikan.")
+                self.log_signal.emit("Scraping dihentikan oleh pengguna.")
                 break
 
-            # Hitung progress (range 10% - 95%)
+            # Hitung progress scraping
             persen = 10 + int((i / total_links) * 85)
-            teks   = f"Scraping {i+1}/{total_links}: artikel..."
+            teks = f"Memproses artikel {i+1} dari {total_links}"
             self.progress_signal.emit(persen, teks)
 
             try:
                 artikel = scrape_article(link)
             except Exception as e:
-                self.log_signal.emit(f"  ERROR artikel {i+1}: {e}")
+                self.log_signal.emit(f"Error saat scraping artikel {i+1}: {e}")
                 artikel = None
 
             if artikel:
-                self.result_signal.emit(artikel)  # kirim ke GUI untuk ditampilkan
+                # Kirim hasil artikel ke GUI
+                self.result_signal.emit(artikel)
                 total_scraped += 1
-                self.log_signal.emit(f"  ✓ [{i+1}/{total_links}] {artikel['judul'][:60]}...")
+                self.log_signal.emit(f"✓ Artikel {i+1} berhasil diambil")
             else:
-                self.log_signal.emit(f"  ✗ [{i+1}/{total_links}] Gagal / data kosong: {link}")
+                self.log_signal.emit(f"✗ Gagal mengambil artikel: {link}")
 
-            # Delay sopan ke server (1-2 detik)
+            # Delay sedikit biar server tidak terbebani
             time.sleep(1.5)
 
-        # === TAHAP 3: Selesai ===
-        self.progress_signal.emit(100, f"Selesai! {total_scraped} artikel berhasil")
-        self.log_signal.emit(f"Total berhasil di-scrape: {total_scraped} artikel.")
+        # Scraping selesai
+        self.progress_signal.emit(100, f"Selesai! {total_scraped} artikel berhasil diambil")
+        self.log_signal.emit(f"Total artikel yang berhasil diambil: {total_scraped}")
         self.finished_signal.emit(total_scraped)
