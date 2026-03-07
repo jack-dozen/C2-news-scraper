@@ -185,7 +185,7 @@ def _extract_date(soup):
         if tag_tanggal != None:
             teks_tanggal = tag_tanggal.get_text().strip()
             if teks_tanggal != "":
-                return teks_tanggal # Langsung kembalikan teksnya apa adanya
+                return teks_tanggal
 
     return "Tanggal tidak ditemukan"
 
