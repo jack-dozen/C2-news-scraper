@@ -178,7 +178,7 @@ def _extract_date(soup):
             return _parse_date_string(time_tag.get_text())
 
     class_tanggal = ["date", "published-date", "post-date", "tanggal", "detail__date", "date-time", "text-cnn_grey text-sm mb-4"
-                     "read__time", "text-secondary font-weight-normal"]
+                     "read__time", "text-secondary font-weight-normal", "text-cm text-gray"]
 
     for nama_class in class_tanggal:
         tag_tanggal = soup.find(["span", "div", "p"], class_=nama_class)
@@ -196,12 +196,9 @@ def _parse_date_string(date_str):
 
     date_str = date_str.strip()
 
-    # Kalau formatnya mesin banget kayak "2024-03-01T08:00:00Z" (ada huruf T di tengah)
-    # Kita potong 10 huruf depannya aja biar dapet "2024-03-01"
     if "T" in date_str and len(date_str) > 10:
         return date_str[:10]
 
-    # Kalau formatnya teks biasa (misal: "Senin, 12 Agustus 2024"), biarkan saja apa adanya
     return date_str
 
 
