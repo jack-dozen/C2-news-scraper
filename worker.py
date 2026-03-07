@@ -1,6 +1,6 @@
 # =============================================================
 # worker.py
-# Dibuat oleh: Rafy Ahmad Mustawan
+# Dibuat oleh: Rafy Ahmad M
 # Fungsi:
 # Menjalankan proses scraping di thread terpisah agar GUI tetap responsif dan tidak freeze saat scraping berlangsung.
 
