@@ -38,10 +38,10 @@ GRAD_RED_ORANGE  = "qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #dc2626,stop:1 #e
 GRAD_GREEN       = "qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #16a34a,stop:1 #059669)"
 
 
-#widget
+#widget apa aja
 
 def card(parent=None):
-   #kotak
+#kotak 
     f = QFrame(parent)
     f.setStyleSheet(f"""
         QFrame {{
