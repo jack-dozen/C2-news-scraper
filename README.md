@@ -177,27 +177,33 @@ Nama file default menggunakan timestamp: `berita_YYYYMMDD_HHMMSS.csv / .xlsx`
 
 ---
 
-### 1. Tampilan Utama Aplikasi
+### 1. Menu Scraper
 
-![Tampilan Utama](screenshots/01_tampilan_utama.png)
-
----
-
-### 2. Proses Scraping Berjalan
-
-![Scraping Berjalan](screenshots/02_scraping_berjalan.png)
+![Tampilan Utama](screenshots/01_menu_scraper.png)
 
 ---
 
-### 3. Dialog Export & Notifikasi Berhasil
+### 2. Menu Results
 
-![Export CSV](screenshots/03_export_csv.png)
+![Tampilan Results](screenshots/02_menu_results.png)
 
 ---
 
-### 4. Hasil Export di Excel
+### 3. Menu Logs
 
-![Hasil Excel](screenshots/04_hasil_excel.png)
+![Tampilan Logs](screenshots/03_menu_logs.png)
+
+---
+
+### 4. Menu Export
+
+![Tampilan Export](screenshots/04_menu_export.png)
+
+---
+
+### 5. Settings
+
+![Tampilan Settings](screenshots/05_settings.png)
 
 ---
 
