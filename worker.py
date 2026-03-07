@@ -1,9 +1,3 @@
-# =============================================================
-# worker.py
-# Dibuat oleh: Rafy Ahmad Mustawan
-# Fungsi:
-# Menjalankan proses scraping di thread terpisah agar GUI tetap responsif dan tidak freeze saat scraping berlangsung.
-
 import time
 from PyQt5.QtCore import QThread, pyqtSignal
 
