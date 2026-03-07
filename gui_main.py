@@ -960,7 +960,7 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("NewsScraperPro")
-        self.resize(1600, 900)
+        self.resize(1200, 780)
         self.setMinimumSize(900, 600)
         self.scraped_data = []
         self.worker = None
@@ -1072,12 +1072,12 @@ class MainWindow(QMainWindow):
         self.export_panel   = ExportPanel()
         self.settings_panel = SettingsPanel()
 
-        
+    
         self.scraper_panel.view_results_btn.clicked.connect(
             lambda: self._switch(1, self.nav_btns[1])
         )
 
-        
+    
         self.scraper_panel.start_signal.connect(self.start_scraping)
         self.scraper_panel.stop_signal.connect(self.stop_scraping)
 
@@ -1138,6 +1138,7 @@ class MainWindow(QMainWindow):
         if date_start and date_end:
             from filter_date import filter_by_date
             if not filter_by_date(article, date_start, date_end):
+                self.logs_panel.add_log("warning", f"Dilewati (diluar rentang tanggal): {article.get('judul', article.get('title', ''))[:50]}")
                 return
 
         if skip_duplicates:
@@ -1169,7 +1170,11 @@ class MainWindow(QMainWindow):
         self.logs_panel.add_log(level, message)
 
     def _on_done(self, total):
-        self.logs_panel.add_log("success", f"Selesai. {total} artikel berhasil diambil.")
+        filtered = len(self.scraped_data)
+        if filtered < total:
+            self.logs_panel.add_log("success", f"Selesai. {filtered} artikel lolos filter dari {total} yang ditemukan.")
+        else:
+            self.logs_panel.add_log("success", f"Selesai. {filtered} artikel berhasil diambil.")
         self.export_panel.set_articles(self.scraped_data)
         self.scraper_panel.on_scraping_done()
 
