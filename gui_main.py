@@ -12,8 +12,8 @@ from PyQt5.QtWidgets import (
         QFileDialog, QMessageBox,
         QAbstractItemView,
 )
-from PyQt5.QtCore import Qt, QThread, pyqtSignal, QTimer, QDateTime
-from PyQt5.QtGui import QFont, QColor, QPalette
+from PyQt5.QtCore import Qt, pyqtSignal, QDateTime
+from PyQt5.QtGui import QFont, QColor, QPalette, QFontDatabase
 from worker import ScraperWorker
 from exporter import export_to_csv, export_to_excel
 
@@ -28,7 +28,6 @@ BORDER2  = "#334155"
 TEXT     = "#ffffff"
 MUTED    = "#94a3b8"
 BLUE     = "#3b82f6"
-PURPLE   = "#9333ea"
 GREEN    = "#22c55e"
 RED      = "#ef4444"
 YELLOW   = "#f59e0b"
@@ -261,8 +260,8 @@ class ScraperPanel(QWidget):
         c1l.setSpacing(14)
 
         c1l.addWidget(field_label("Target URL"))
-        self.url_input = styled_input("https://news.detik.com/berita")
-        self.url_input.setText("https://news.detik.com/berita")
+        self.url_input = styled_input("https://example.com/news")
+        self.url_input.setText("https://www.antaranews.com/terkini")
         c1l.addWidget(self.url_input)
 
         row = QHBoxLayout()
@@ -498,7 +497,7 @@ class ResultsPanel(QWidget):
         for key, color, icon, label in [
             ("total",   "#3b82f6", "📄", "Total Articles"),
             ("sources", "#9333ea", "🌐", "Sources"),
-            ("success", "#22c55e", "✅", "Success Rate"),
+            ("success", "#22c55e", "✅", "Passed Filter"),
             ("latest",  "#f97316", "📅", "Latest Date"),
         ]:
             sc = card()
@@ -561,7 +560,7 @@ class ResultsPanel(QWidget):
         self._stat_labels["total"].setText(str(len(articles)))
         sources = len(set(a.get("source", a.get("url", "").split("/")[2] if a.get("url") else "") for a in articles))
         self._stat_labels["sources"].setText(str(sources))
-        self._stat_labels["success"].setText("100%")
+        self._stat_labels["success"].setText(f"{len(articles)}")
         dates = [a.get("date", a.get("tanggal", "")) for a in articles if a.get("date") or a.get("tanggal")]
         self._stat_labels["latest"].setText(max(dates) if dates else "—")
 
@@ -881,20 +880,14 @@ class SettingsPanel(QWidget):
 
         for sec_title_text, color, fields in [
             ("⚡  Performance", YELLOW, [
-                ("Number of Threads",       "4",    "spin"),
                 ("Request Delay (ms)",      "1000", "spin"),
                 ("Page Load Timeout (sec)", "30",   "spin"),
             ]),
             ("⚙️  Scraper Config", BLUE, [
-                ("Auto-detect Pagination", True,  "toggle"),
-                ("Extract Images",         False, "toggle"),
-                ("Remove HTML Tags",       True,  "toggle"),
-                ("Skip Duplicates",        True,  "toggle"),
+                ("Skip Duplicates", True, "toggle"),
             ]),
             ("🛡  Error Handling", GREEN, [
-                ("Max Retry Attempts", "3",  "spin"),
-                ("Continue on Error",  True, "toggle"),
-                ("Save Error Logs",    True, "toggle"),
+                ("Save Error Logs", True, "toggle"),
             ]),
         ]:
             c = card()
@@ -1072,12 +1065,11 @@ class MainWindow(QMainWindow):
         self.export_panel   = ExportPanel()
         self.settings_panel = SettingsPanel()
 
-    
+        
         self.scraper_panel.view_results_btn.clicked.connect(
             lambda: self._switch(1, self.nav_btns[1])
         )
 
-    
         self.scraper_panel.start_signal.connect(self.start_scraping)
         self.scraper_panel.stop_signal.connect(self.stop_scraping)
 
@@ -1115,8 +1107,9 @@ class MainWindow(QMainWindow):
         self.scraped_data = []
         self.worker = ScraperWorker(url, max_pages, max_articles)
 
-        self.worker.request_delay = request_delay_ms / 1000.0
-        self.worker.timeout = timeout_sec
+        self.worker.request_delay  = request_delay_ms / 1000.0
+        self.worker.timeout        = timeout_sec
+        self.worker.multithreading = config["multithreading"]
 
         self.worker.progress_signal.connect(self.scraper_panel.set_progress)
         self.worker.result_signal.connect(lambda art: self._on_article(art, date_start, date_end, skip_duplicates))
@@ -1182,7 +1175,10 @@ class MainWindow(QMainWindow):
 def main():
     app = QApplication(sys.argv)
     app.setStyle("Fusion")
-    app.setFont(QFont("Segoe UI", 10))
+
+    font_id = QFontDatabase.addApplicationFont("Poppins-Regular.ttf")
+    font_family = QFontDatabase.applicationFontFamilies(font_id)[0] if font_id != -1 else "Segoe UI"
+    app.setFont(QFont(font_family, 10))
 
     palette = QPalette()
     palette.setColor(QPalette.Window,     QColor(BG))
